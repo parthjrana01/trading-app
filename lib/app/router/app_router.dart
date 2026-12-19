@@ -4,6 +4,9 @@ import 'package:trading_app/app/shell/home_shell.dart';
 import 'package:trading_app/features/market/presentation/pages/feed_settings_page.dart';
 import 'package:trading_app/features/market/presentation/pages/market_page.dart';
 import 'package:trading_app/features/market/presentation/widgets/feed_status_chip.dart';
+import 'package:trading_app/features/portfolio/domain/entities/order.dart';
+import 'package:trading_app/features/portfolio/presentation/pages/order_confirmation_page.dart';
+import 'package:trading_app/features/portfolio/presentation/pages/order_ticket_page.dart';
 import 'package:trading_app/features/watchlist/presentation/pages/watchlist_page.dart';
 
 /// Route paths, so no screen hard-codes a string.
@@ -13,6 +16,8 @@ abstract final class AppRoutes {
   static const holdings = '/holdings';
   static const account = '/account';
   static const feedSettings = '/account/feed-settings';
+
+  static const orderConfirmation = '/order-confirmation';
 
   static String trade(String symbol) => '/trade/$symbol';
 }
@@ -72,8 +77,25 @@ GoRouter buildRouter() {
       GoRoute(
         path: '/trade/:symbol',
         parentNavigatorKey: _rootNavigatorKey,
-        builder: (context, state) =>
-            _PlaceholderPage(title: 'Trade ${state.pathParameters['symbol']}'),
+        builder: (context, state) => OrderTicketPage(
+          symbol: state.pathParameters['symbol']!,
+          // Replace the ticket so Back/Done returns to where it was opened.
+          onExecuted: (context, order) => context.pushReplacement(
+            AppRoutes.orderConfirmation,
+            extra: order,
+          ),
+        ),
+      ),
+      GoRoute(
+        path: AppRoutes.orderConfirmation,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => OrderConfirmationPage(
+          order: state.extra is Order ? state.extra! as Order : null,
+          onDone: () => context.canPop()
+              ? context.pop()
+              : context.go(AppRoutes.watchlist),
+          onViewHoldings: () => context.go(AppRoutes.holdings),
+        ),
       ),
     ],
   );

@@ -10,6 +10,9 @@ import 'package:trading_app/features/market/domain/repositories/feed_settings_re
 import 'package:trading_app/features/market/domain/repositories/market_data_repository.dart';
 import 'package:trading_app/features/market/presentation/cubit/feed_settings_cubit.dart';
 import 'package:trading_app/features/market/presentation/cubit/quotes_cubit.dart';
+import 'package:trading_app/features/portfolio/domain/repositories/portfolio_repository.dart';
+import 'package:trading_app/features/portfolio/domain/usecases/add_funds.dart';
+import 'package:trading_app/features/portfolio/domain/usecases/place_order.dart';
 import 'package:trading_app/features/watchlist/presentation/cubit/watchlist_cubit.dart';
 
 /// Root widget: exposes repositories and app-scoped blocs, owns the router,
@@ -57,6 +60,9 @@ class _TradingAppState extends State<TradingApp> {
         RepositoryProvider<FeedSettingsRepository>.value(
           value: deps.feedSettings,
         ),
+        RepositoryProvider<PortfolioRepository>.value(value: deps.portfolio),
+        RepositoryProvider<PlaceOrder>.value(value: deps.placeOrder),
+        RepositoryProvider<AddFunds>.value(value: deps.addFunds),
       ],
       child: MultiBlocProvider(
         providers: [
