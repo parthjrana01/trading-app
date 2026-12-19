@@ -2,6 +2,10 @@
 
 A small stock-trading app driven by a simulated live market feed for 10 NSE stocks. It covers watchlists, live prices, a buy/sell ticket and holdings with live P&L. Everything runs on the device, with no backend and no API keys.
 
+## Download
+
+**Android APKs:** [latest release](https://github.com/parthjrana01/trading-app/releases/latest). Use `arm64-v8a` for almost any modern phone, or `universal` for anything else.
+
 ## Run it
 
 ```bash
@@ -10,6 +14,7 @@ flutter run            # pick any connected device, emulator, Chrome or desktop
 ```
 
 - Requires **Flutter stable** (built with Flutter 3.50 / Dart 3.14). There are no other setup steps.
+- Platforms: **Android**, **iOS** and **web** (`flutter run -d chrome` is the quickest way to try it without a device). Desktop folders were removed because the app is designed for phones.
 - Tests: `flutter test` (160 tests). Static checks: `flutter analyze`.
 
 **Demo tip:** open **Account → Market feed settings**. Pick **Stress** (10 ticks/s per stock, 100/s in total) or drag the slider to 20/s per stock. Then turn on **Show performance overlay** to watch frame times under load.

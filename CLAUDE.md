@@ -13,7 +13,7 @@ flutter run -d chrome           # quickest way to see the app on this machine
 flutter build apk --release     # universal APK; add --split-per-abi --target-platform android-arm64 for arm64
 ```
 
-Toolchain: Flutter 3.50 stable, Dart 3.14. `flutter pub get && flutter run` must keep working with **no extra steps**, so don't add code generation (freezed, json_serializable, build_runner).
+Platforms: Android, iOS, web (desktop folders deliberately removed). Toolchain: Flutter 3.50 stable, Dart 3.14. `flutter pub get && flutter run` must keep working with **no extra steps**, so don't add code generation (freezed, json_serializable, build_runner).
 
 ## Flutter 3.50 specifics
 
