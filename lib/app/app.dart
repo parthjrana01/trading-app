@@ -8,6 +8,7 @@ import 'package:trading_app/app/router/app_router.dart';
 import 'package:trading_app/app/theme/app_theme.dart';
 import 'package:trading_app/features/market/domain/repositories/feed_settings_repository.dart';
 import 'package:trading_app/features/market/domain/repositories/market_data_repository.dart';
+import 'package:trading_app/features/market/presentation/cubit/feed_settings_cubit.dart';
 import 'package:trading_app/features/market/presentation/cubit/quotes_cubit.dart';
 
 /// Root widget: exposes repositories and app-scoped blocs, owns the router,
@@ -57,13 +58,25 @@ class _TradingAppState extends State<TradingApp> {
         ),
       ],
       child: MultiBlocProvider(
-        providers: [BlocProvider(create: (_) => QuotesCubit(deps.marketData))],
-        child: MaterialApp.router(
-          title: 'Trading App',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.light(),
-          darkTheme: AppTheme.dark(),
-          routerConfig: _router,
+        providers: [
+          BlocProvider(create: (_) => QuotesCubit(deps.marketData)),
+          BlocProvider(
+            create: (_) => FeedSettingsCubit(
+              marketData: deps.marketData,
+              settings: deps.feedSettings,
+            ),
+          ),
+        ],
+        child: BlocSelector<FeedSettingsCubit, FeedSettingsState, bool>(
+          selector: (state) => state.showPerformanceOverlay,
+          builder: (context, showPerformanceOverlay) => MaterialApp.router(
+            title: 'Trading App',
+            debugShowCheckedModeBanner: false,
+            showPerformanceOverlay: showPerformanceOverlay,
+            theme: AppTheme.light(),
+            darkTheme: AppTheme.dark(),
+            routerConfig: _router,
+          ),
         ),
       ),
     );

@@ -1,7 +1,9 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app/shell/home_shell.dart';
+import 'package:trading_app/features/market/presentation/pages/feed_settings_page.dart';
 import 'package:trading_app/features/market/presentation/pages/market_page.dart';
+import 'package:trading_app/features/market/presentation/widgets/feed_status_chip.dart';
 
 /// Route paths, so no screen hard-codes a string.
 abstract final class AppRoutes {
@@ -9,6 +11,7 @@ abstract final class AppRoutes {
   static const market = '/market';
   static const holdings = '/holdings';
   static const account = '/account';
+  static const feedSettings = '/account/feed-settings';
 
   static String trade(String symbol) => '/trade/$symbol';
 }
@@ -30,12 +33,32 @@ GoRouter buildRouter() {
             routes: [
               GoRoute(
                 path: AppRoutes.market,
-                builder: (context, state) => const MarketPage(),
+                builder: (context, state) => MarketPage(
+                  actions: [
+                    FeedStatusChip(
+                      onTap: () => context.push(AppRoutes.feedSettings),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
           _placeholderTab(AppRoutes.holdings, 'Holdings'),
-          _placeholderTab(AppRoutes.account, 'Account'),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.account,
+                builder: (context, state) =>
+                    const _PlaceholderPage(title: 'Account'),
+                routes: [
+                  GoRoute(
+                    path: 'feed-settings',
+                    builder: (context, state) => const FeedSettingsPage(),
+                  ),
+                ],
+              ),
+            ],
+          ),
         ],
       ),
       GoRoute(
