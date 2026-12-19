@@ -5,6 +5,7 @@ import 'package:trading_app/features/market/presentation/pages/feed_settings_pag
 import 'package:trading_app/features/market/presentation/pages/market_page.dart';
 import 'package:trading_app/features/market/presentation/widgets/feed_status_chip.dart';
 import 'package:trading_app/features/portfolio/domain/entities/order.dart';
+import 'package:trading_app/features/portfolio/presentation/pages/holdings_page.dart';
 import 'package:trading_app/features/portfolio/presentation/pages/order_confirmation_page.dart';
 import 'package:trading_app/features/portfolio/presentation/pages/order_ticket_page.dart';
 import 'package:trading_app/features/watchlist/presentation/pages/watchlist_page.dart';
@@ -56,7 +57,18 @@ GoRouter buildRouter() {
               ),
             ],
           ),
-          _placeholderTab(AppRoutes.holdings, 'Holdings'),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.holdings,
+                builder: (context, state) => HoldingsPage(
+                  onOpenTicket: (context, symbol) =>
+                      context.push(AppRoutes.trade(symbol)),
+                  onExploreMarket: (context) => context.go(AppRoutes.market),
+                ),
+              ),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
@@ -96,17 +108,6 @@ GoRouter buildRouter() {
               : context.go(AppRoutes.watchlist),
           onViewHoldings: () => context.go(AppRoutes.holdings),
         ),
-      ),
-    ],
-  );
-}
-
-StatefulShellBranch _placeholderTab(String path, String title) {
-  return StatefulShellBranch(
-    routes: [
-      GoRoute(
-        path: path,
-        builder: (context, state) => _PlaceholderPage(title: title),
       ),
     ],
   );
