@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app/theme/app_theme.dart';
+import 'package:trading_app/core/di/service_locator.dart';
 import 'package:trading_app/core/id/id_generator.dart';
 import 'package:trading_app/core/money/money.dart';
 import 'package:trading_app/features/market/domain/repositories/market_data_repository.dart';
@@ -19,6 +20,8 @@ import '../../../helpers/fake_market_data_repository.dart';
 import '../../../helpers/fake_watchlist_repository.dart';
 
 void main() {
+  tearDown(getIt.reset);
+
   late FakeMarketDataRepository market;
   late FakeWatchlistRepository watchlists;
   late WatchlistCubit cubit;
@@ -40,18 +43,16 @@ void main() {
     cubit = WatchlistCubit(
       WatchlistActions(watchlists, SequentialIdGenerator()),
     );
+    getIt.registerSingleton<MarketDataRepository>(market);
     await tester.pumpWidget(
-      RepositoryProvider<MarketDataRepository>.value(
-        value: market,
-        child: MultiBlocProvider(
-          providers: [
-            BlocProvider(create: (_) => QuotesCubit(market)),
-            BlocProvider.value(value: cubit),
-          ],
-          child: MaterialApp(
-            theme: AppTheme.light(),
-            home: const WatchlistPage(),
-          ),
+      MultiBlocProvider(
+        providers: [
+          BlocProvider(create: (_) => QuotesCubit(market)),
+          BlocProvider.value(value: cubit),
+        ],
+        child: MaterialApp(
+          theme: AppTheme.light(),
+          home: const WatchlistPage(),
         ),
       ),
     );

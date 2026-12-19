@@ -23,7 +23,7 @@ presentation  ──▶  domain  ◀──  data
 - **Domain** is pure Dart: no Flutter, no `shared_preferences`, no JSON. It holds entities, value objects, failures, repository **interfaces** and use cases.
 - **Data** implements domain interfaces: mock feed, local storage, DTO ↔ entity mapping.
 - **Presentation** depends only on domain: blocs call use cases (writes) and repositories (reads and streams). Widgets never touch repositories directly.
-- **Composition root** (`app/di`) is the only place that knows concrete classes. Dependencies are passed through constructors and exposed with `RepositoryProvider` / `BlocProvider`. No service locator.
+- **Composition root** (`app/di`) is the only place that knows concrete classes. Services are registered in `get_it` (`configureDependencies`) against their interfaces; classes still receive dependencies through constructors, and only composition points (app root, page-level `BlocProvider`) look them up.
 
 ### 1.2 Cross-feature rules
 - A feature may import another feature's **domain** only, never its data or presentation.
@@ -41,7 +41,7 @@ presentation  ──▶  domain  ◀──  data
 | `shared_preferences` | Local persistence (JSON documents). Works on every platform, no setup |
 | **dev:** `bloc_test`, `mocktail`, `fake_async` | Bloc tests, mocks, deterministic timers |
 
-**Deliberately not used:** code generation (freezed / json_serializable / hive adapters) to keep `flutter pub get && flutter run` with zero extra steps; `decimal`/`intl` because money is integer paise with a small in-house formatter (fully unit tested); `get_it` because constructor injection is enough at this size.
+**Deliberately not used:** code generation (freezed / json_serializable / hive adapters) to keep `flutter pub get && flutter run` with zero extra steps; `decimal`/`intl` because money is integer paise with a small in-house formatter (fully unit tested).
 
 ---
 
@@ -455,7 +455,7 @@ sequenceDiagram
 - If `save` throws → `Err(PersistenceFailed)`, and in-memory state is not changed (the repository only updates its stream after a successful write).
 
 ### 7.3 App start
-`main` → `bootstrap()`: set `FlutterError.onError` and `PlatformDispatcher.onError` → logger; set the `BlocObserver` (debug); build `AppDependencies`; **await** loading of the watchlist / portfolio / LTP / config stores (corrupt → defaults); `marketData.start()`; `runApp(App(deps))`.
+`main` → `bootstrap()`: set `FlutterError.onError` and `PlatformDispatcher.onError` → logger; set the `BlocObserver` (debug); `configureDependencies()` (get_it); **await** loading of the watchlist / portfolio / LTP / config stores (corrupt → defaults); `marketData.start()`; `runApp(TradingApp())`.
 
 ---
 
@@ -464,8 +464,8 @@ sequenceDiagram
 | Route | Screen | Notes |
 |---|---|---|
 | `/watchlist` · `/market` · `/holdings` · `/account` | Tabs | `StatefulShellRoute.indexedStack` keeps each tab's state |
-| `/account/orders` | Order history | |
-| `/account/feed-settings` | Feed settings | also reached from the Market status chip |
+| `/orders` | Order history | root navigator (full screen over the tabs) |
+| `/feed-settings` | Feed settings | root navigator; also reached from the Market status chip, Back returns to the opener |
 | `/trade/:symbol?side=buy` | Order ticket | root navigator (full screen over the tabs); unknown symbol → error screen |
 | `/trade/confirmation` | Confirmation | `extra: Order`; opened with `pushReplacement` |
 | — | Add funds, stock picker | `showModalBottomSheet`, not routes |

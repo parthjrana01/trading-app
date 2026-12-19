@@ -2,6 +2,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app/theme/trading_colors.dart';
+import 'package:trading_app/core/di/service_locator.dart';
 import 'package:trading_app/core/formatting/inr_formatter.dart';
 import 'package:trading_app/core/widgets/app_text_styles.dart';
 import 'package:trading_app/core/widgets/empty_state.dart';
@@ -51,9 +52,9 @@ class OrderTicketPage extends StatelessWidget {
     return BlocProvider(
       create: (context) => OrderTicketBloc(
         symbol: symbol,
-        marketData: context.read<MarketDataRepository>(),
-        portfolio: context.read<PortfolioRepository>(),
-        placeOrder: context.read<PlaceOrder>(),
+        marketData: getIt<MarketDataRepository>(),
+        portfolio: getIt<PortfolioRepository>(),
+        placeOrder: getIt<PlaceOrder>(),
       ),
       child: BlocListener<OrderTicketBloc, OrderTicketState>(
         listenWhen: (previous, current) =>

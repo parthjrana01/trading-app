@@ -43,7 +43,7 @@ lib/
 ```
 
 - **Dependencies point inwards.** The domain layer is plain Dart. A feature may use another feature's *domain* only, never its data or presentation layer. The router composes features through callbacks.
-- **No service locator.** `AppDependencies` builds everything once and injects it through constructors and `RepositoryProvider`s.
+- **DI with get_it.** `configureDependencies()` (`app/di/injection.dart`) builds and loads everything once and registers it against its interface. Classes still take their dependencies through constructors. Only composition points (the app root, a page's `BlocProvider`) look services up, so classes stay testable without the locator.
 - **Expected failures are values.** Use cases return a sealed `Result<T, Failure>`, and the UI maps each failure to a message with an exhaustive `switch`.
 
 ### Realtime pipeline

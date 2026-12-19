@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app/theme/trading_colors.dart';
+import 'package:trading_app/core/di/service_locator.dart';
 import 'package:trading_app/core/formatting/date_formatter.dart';
 import 'package:trading_app/core/formatting/inr_formatter.dart';
 import 'package:trading_app/core/time/clock.dart';
@@ -12,15 +13,12 @@ import 'package:trading_app/features/portfolio/presentation/cubit/order_history_
 
 /// Executed orders grouped by day, with sticky day headers (DESIGN §4.9).
 class OrderHistoryPage extends StatelessWidget {
-  const OrderHistoryPage({this.clock = const SystemClock(), super.key});
-
-  final Clock clock;
+  const OrderHistoryPage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) =>
-          OrderHistoryCubit(context.read<PortfolioRepository>()),
+      create: (context) => OrderHistoryCubit(getIt<PortfolioRepository>()),
       child: Scaffold(
         appBar: AppBar(title: const Text('Order history')),
         body: BlocBuilder<OrderHistoryCubit, List<Order>>(
@@ -32,7 +30,7 @@ class OrderHistoryPage extends StatelessWidget {
                 message: 'Your executed orders will show here.',
               );
             }
-            final now = clock.now();
+            final now = getIt<Clock>().now();
             return CustomScrollView(
               slivers: [
                 for (final group in _groupByDay(orders))

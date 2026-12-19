@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:trading_app/core/di/service_locator.dart';
 import 'package:trading_app/core/formatting/inr_formatter.dart';
 import 'package:trading_app/core/money/money.dart';
 import 'package:trading_app/core/widgets/app_text_styles.dart';
@@ -25,7 +26,7 @@ class AccountPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
     return BlocProvider(
-      create: (context) => WalletCubit(context.read<PortfolioRepository>()),
+      create: (context) => WalletCubit(getIt<PortfolioRepository>()),
       child: Scaffold(
         appBar: AppBar(title: const Text('Account')),
         body: ListView(

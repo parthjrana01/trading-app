@@ -19,8 +19,10 @@ abstract final class AppRoutes {
   static const market = '/market';
   static const holdings = '/holdings';
   static const account = '/account';
-  static const feedSettings = '/account/feed-settings';
-  static const orders = '/account/orders';
+  // Sub-pages open full screen over the tabs (root navigator), so Back
+  // returns to wherever they were opened from and tab state is untouched.
+  static const orders = '/orders';
+  static const feedSettings = '/feed-settings';
 
   static const orderConfirmation = '/order-confirmation';
 
@@ -83,20 +85,20 @@ GoRouter buildRouter() {
                   onFeedSettings: (context) =>
                       context.push(AppRoutes.feedSettings),
                 ),
-                routes: [
-                  GoRoute(
-                    path: 'orders',
-                    builder: (context, state) => const OrderHistoryPage(),
-                  ),
-                  GoRoute(
-                    path: 'feed-settings',
-                    builder: (context, state) => const FeedSettingsPage(),
-                  ),
-                ],
               ),
             ],
           ),
         ],
+      ),
+      GoRoute(
+        path: AppRoutes.orders,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const OrderHistoryPage(),
+      ),
+      GoRoute(
+        path: AppRoutes.feedSettings,
+        parentNavigatorKey: _rootNavigatorKey,
+        builder: (context, state) => const FeedSettingsPage(),
       ),
       GoRoute(
         path: '/trade/:symbol',

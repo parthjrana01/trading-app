@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:trading_app/core/di/service_locator.dart';
 import 'package:trading_app/core/formatting/inr_formatter.dart';
 import 'package:trading_app/core/widgets/app_text_styles.dart';
 import 'package:trading_app/features/market/domain/entities/stock.dart';
@@ -14,7 +15,7 @@ Future<List<String>> showStockPickerSheet(
   required String watchlistName,
   required Set<String> alreadyAdded,
 }) async {
-  final stocks = context.read<MarketDataRepository>().stocks;
+  final stocks = getIt<MarketDataRepository>().stocks;
   final picked = await showModalBottomSheet<List<String>>(
     context: context,
     isScrollControlled: true,

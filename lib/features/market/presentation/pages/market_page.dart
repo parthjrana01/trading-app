@@ -1,7 +1,7 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app/router/app_router.dart';
+import 'package:trading_app/core/di/service_locator.dart';
 import 'package:trading_app/core/widgets/app_text_styles.dart';
 import 'package:trading_app/features/market/domain/repositories/market_data_repository.dart';
 import 'package:trading_app/features/market/presentation/widgets/quote_row.dart';
@@ -16,7 +16,7 @@ class MarketPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final stocks = context.read<MarketDataRepository>().stocks;
+    final stocks = getIt<MarketDataRepository>().stocks;
     final scheme = Theme.of(context).colorScheme;
     return Scaffold(
       appBar: AppBar(title: const Text('Market'), actions: actions),

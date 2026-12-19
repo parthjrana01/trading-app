@@ -1,7 +1,7 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app/theme/app_theme.dart';
+import 'package:trading_app/core/di/service_locator.dart';
 import 'package:trading_app/core/money/money.dart';
 import 'package:trading_app/core/time/clock.dart';
 import 'package:trading_app/features/portfolio/domain/entities/order.dart';
@@ -24,18 +24,17 @@ Order order(String id, OrderSide side, DateTime at, {String? pnl}) => Order(
 );
 
 void main() {
+  tearDown(getIt.reset);
+
   Future<void> pumpPage(WidgetTester tester, List<Order> orders) async {
     final portfolio = FakePortfolioRepository(
       Portfolio(balance: Money.parse('90000.00'), orders: orders),
     );
+    getIt
+      ..registerSingleton<PortfolioRepository>(portfolio)
+      ..registerSingleton<Clock>(FixedClock(DateTime(2026, 12, 19, 12)));
     await tester.pumpWidget(
-      RepositoryProvider<PortfolioRepository>.value(
-        value: portfolio,
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          home: OrderHistoryPage(clock: FixedClock(DateTime(2026, 12, 19, 12))),
-        ),
-      ),
+      MaterialApp(theme: AppTheme.light(), home: const OrderHistoryPage()),
     );
   }
 

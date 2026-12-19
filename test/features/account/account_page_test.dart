@@ -1,8 +1,8 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app/theme/app_theme.dart';
 import 'package:trading_app/core/async/serial_lock.dart';
+import 'package:trading_app/core/di/service_locator.dart';
 import 'package:trading_app/core/money/money.dart';
 import 'package:trading_app/features/account/presentation/pages/account_page.dart';
 import 'package:trading_app/features/portfolio/domain/repositories/portfolio_repository.dart';
@@ -12,27 +12,24 @@ import 'package:trading_app/features/portfolio/presentation/widgets/add_funds_sh
 import '../../helpers/fake_portfolio_repository.dart';
 
 void main() {
+  tearDown(getIt.reset);
+
   late FakePortfolioRepository portfolio;
   late List<String> navigations;
 
   Future<void> pumpPage(WidgetTester tester) async {
     portfolio = FakePortfolioRepository();
     navigations = [];
+    getIt
+      ..registerSingleton<PortfolioRepository>(portfolio)
+      ..registerSingleton(AddFunds(portfolio: portfolio, lock: SerialLock()));
     await tester.pumpWidget(
-      MultiRepositoryProvider(
-        providers: [
-          RepositoryProvider<PortfolioRepository>.value(value: portfolio),
-          RepositoryProvider.value(
-            value: AddFunds(portfolio: portfolio, lock: SerialLock()),
-          ),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          home: AccountPage(
-            onAddFunds: showAddFundsSheet,
-            onOrderHistory: (_) => navigations.add('orders'),
-            onFeedSettings: (_) => navigations.add('feed'),
-          ),
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: AccountPage(
+          onAddFunds: showAddFundsSheet,
+          onOrderHistory: (_) => navigations.add('orders'),
+          onFeedSettings: (_) => navigations.add('feed'),
         ),
       ),
     );

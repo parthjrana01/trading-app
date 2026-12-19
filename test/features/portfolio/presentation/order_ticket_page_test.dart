@@ -1,8 +1,8 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app/theme/app_theme.dart';
 import 'package:trading_app/core/async/serial_lock.dart';
+import 'package:trading_app/core/di/service_locator.dart';
 import 'package:trading_app/core/id/id_generator.dart';
 import 'package:trading_app/core/money/money.dart';
 import 'package:trading_app/core/time/clock.dart';
@@ -17,6 +17,8 @@ import '../../../helpers/fake_market_data_repository.dart';
 import '../../../helpers/fake_portfolio_repository.dart';
 
 void main() {
+  tearDown(getIt.reset);
+
   late FakeMarketDataRepository market;
   late FakePortfolioRepository portfolio;
   late List<Order> executed;
@@ -31,27 +33,24 @@ void main() {
     );
     portfolio = FakePortfolioRepository(initial);
     executed = [];
+    getIt
+      ..registerSingleton<MarketDataRepository>(market)
+      ..registerSingleton<PortfolioRepository>(portfolio)
+      ..registerSingleton(
+        PlaceOrder(
+          portfolio: portfolio,
+          marketData: market,
+          ids: SequentialIdGenerator('o'),
+          lock: SerialLock(),
+          clock: FixedClock(DateTime(2026, 12, 19, 10, 42)),
+        ),
+      );
     await tester.pumpWidget(
-      MultiRepositoryProvider(
-        providers: [
-          RepositoryProvider<MarketDataRepository>.value(value: market),
-          RepositoryProvider<PortfolioRepository>.value(value: portfolio),
-          RepositoryProvider.value(
-            value: PlaceOrder(
-              portfolio: portfolio,
-              marketData: market,
-              ids: SequentialIdGenerator('o'),
-              lock: SerialLock(),
-              clock: FixedClock(DateTime(2026, 12, 19, 10, 42)),
-            ),
-          ),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          home: OrderTicketPage(
-            symbol: symbol,
-            onExecuted: (_, order) => executed.add(order),
-          ),
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: OrderTicketPage(
+          symbol: symbol,
+          onExecuted: (_, order) => executed.add(order),
         ),
       ),
     );

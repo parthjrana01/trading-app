@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app/theme/trading_colors.dart';
+import 'package:trading_app/core/di/service_locator.dart';
 import 'package:trading_app/core/formatting/inr_formatter.dart';
 import 'package:trading_app/core/widgets/app_text_styles.dart';
 import 'package:trading_app/core/widgets/empty_state.dart';
@@ -25,8 +26,8 @@ class HoldingsPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) => HoldingsCubit(
-        portfolio: context.read<PortfolioRepository>(),
-        marketData: context.read<MarketDataRepository>(),
+        portfolio: getIt<PortfolioRepository>(),
+        marketData: getIt<MarketDataRepository>(),
       ),
       child: Scaffold(
         appBar: AppBar(

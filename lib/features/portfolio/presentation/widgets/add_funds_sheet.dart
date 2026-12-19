@@ -1,5 +1,6 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:trading_app/core/di/service_locator.dart';
 import 'package:trading_app/core/formatting/inr_formatter.dart';
 import 'package:trading_app/core/money/money.dart';
 import 'package:trading_app/features/portfolio/domain/repositories/portfolio_repository.dart';
@@ -18,8 +19,8 @@ Future<Deposit?> showAddFundsSheet(BuildContext context) async {
     showDragHandle: true,
     builder: (_) => BlocProvider(
       create: (_) => AddFundsCubit(
-        addFunds: context.read<AddFunds>(),
-        balance: context.read<PortfolioRepository>().current.balance,
+        addFunds: getIt<AddFunds>(),
+        balance: getIt<PortfolioRepository>().current.balance,
       ),
       child: const AddFundsSheet(),
     ),

@@ -1,7 +1,7 @@
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app/theme/app_theme.dart';
+import 'package:trading_app/core/di/service_locator.dart';
 import 'package:trading_app/core/money/money.dart';
 import 'package:trading_app/features/market/domain/repositories/market_data_repository.dart';
 import 'package:trading_app/features/portfolio/domain/entities/holding.dart';
@@ -13,6 +13,8 @@ import '../../../helpers/fake_market_data_repository.dart';
 import '../../../helpers/fake_portfolio_repository.dart';
 
 void main() {
+  tearDown(getIt.reset);
+
   late FakeMarketDataRepository market;
   late List<String> opened;
   late int exploreTaps;
@@ -32,18 +34,15 @@ void main() {
     );
     opened = [];
     exploreTaps = 0;
+    getIt
+      ..registerSingleton<MarketDataRepository>(market)
+      ..registerSingleton<PortfolioRepository>(portfolio);
     await tester.pumpWidget(
-      MultiRepositoryProvider(
-        providers: [
-          RepositoryProvider<MarketDataRepository>.value(value: market),
-          RepositoryProvider<PortfolioRepository>.value(value: portfolio),
-        ],
-        child: MaterialApp(
-          theme: AppTheme.light(),
-          home: HoldingsPage(
-            onOpenTicket: (_, symbol) => opened.add(symbol),
-            onExploreMarket: (_) => exploreTaps++,
-          ),
+      MaterialApp(
+        theme: AppTheme.light(),
+        home: HoldingsPage(
+          onOpenTicket: (_, symbol) => opened.add(symbol),
+          onExploreMarket: (_) => exploreTaps++,
         ),
       ),
     );

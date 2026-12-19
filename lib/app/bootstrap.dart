@@ -3,7 +3,7 @@ import 'dart:ui' show PlatformDispatcher;
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app/app.dart';
-import 'package:trading_app/app/di/app_dependencies.dart';
+import 'package:trading_app/app/di/injection.dart';
 import 'package:trading_app/core/logging/app_logger.dart';
 
 /// App entry point: installs error hooks, loads persisted state and starts
@@ -25,8 +25,8 @@ Future<void> bootstrap() async {
   };
   Bloc.observer = const _AppBlocObserver();
 
-  final dependencies = await AppDependencies.create();
-  runApp(TradingApp(dependencies: dependencies));
+  await configureDependencies();
+  runApp(const TradingApp());
 }
 
 /// Logs bloc errors. State changes are not logged: price ticks would flood
