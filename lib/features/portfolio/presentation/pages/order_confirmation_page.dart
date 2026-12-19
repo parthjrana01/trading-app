@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app/theme/trading_colors.dart';
+import 'package:trading_app/core/formatting/date_formatter.dart';
 import 'package:trading_app/core/formatting/inr_formatter.dart';
 import 'package:trading_app/core/widgets/app_text_styles.dart';
 import 'package:trading_app/core/widgets/empty_state.dart';
@@ -84,7 +85,7 @@ class OrderConfirmationPage extends StatelessWidget {
                       'Balance after',
                       InrFormatter.money(order.balanceAfter),
                     ),
-                    _Row('Time', _formatTime(order.executedAt)),
+                    _Row('Time', DateFormatter.dateTime(order.executedAt)),
                   ],
                 ),
               ),
@@ -121,18 +122,6 @@ class OrderConfirmationPage extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  static const List<String> _months = [
-    'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', //
-    'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
-  ];
-
-  /// `19 Dec 2026, 10:42:05`.
-  static String _formatTime(DateTime t) {
-    String two(int v) => v.toString().padLeft(2, '0');
-    return '${t.day} ${_months[t.month - 1]} ${t.year}, '
-        '${two(t.hour)}:${two(t.minute)}:${two(t.second)}';
   }
 }
 

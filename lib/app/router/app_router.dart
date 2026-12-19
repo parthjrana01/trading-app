@@ -1,13 +1,16 @@
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:trading_app/app/shell/home_shell.dart';
+import 'package:trading_app/features/account/presentation/pages/account_page.dart';
 import 'package:trading_app/features/market/presentation/pages/feed_settings_page.dart';
 import 'package:trading_app/features/market/presentation/pages/market_page.dart';
 import 'package:trading_app/features/market/presentation/widgets/feed_status_chip.dart';
 import 'package:trading_app/features/portfolio/domain/entities/order.dart';
 import 'package:trading_app/features/portfolio/presentation/pages/holdings_page.dart';
 import 'package:trading_app/features/portfolio/presentation/pages/order_confirmation_page.dart';
+import 'package:trading_app/features/portfolio/presentation/pages/order_history_page.dart';
 import 'package:trading_app/features/portfolio/presentation/pages/order_ticket_page.dart';
+import 'package:trading_app/features/portfolio/presentation/widgets/add_funds_sheet.dart';
 import 'package:trading_app/features/watchlist/presentation/pages/watchlist_page.dart';
 
 /// Route paths, so no screen hard-codes a string.
@@ -17,6 +20,7 @@ abstract final class AppRoutes {
   static const holdings = '/holdings';
   static const account = '/account';
   static const feedSettings = '/account/feed-settings';
+  static const orders = '/account/orders';
 
   static const orderConfirmation = '/order-confirmation';
 
@@ -73,9 +77,17 @@ GoRouter buildRouter() {
             routes: [
               GoRoute(
                 path: AppRoutes.account,
-                builder: (context, state) =>
-                    const _PlaceholderPage(title: 'Account'),
+                builder: (context, state) => AccountPage(
+                  onAddFunds: showAddFundsSheet,
+                  onOrderHistory: (context) => context.push(AppRoutes.orders),
+                  onFeedSettings: (context) =>
+                      context.push(AppRoutes.feedSettings),
+                ),
                 routes: [
+                  GoRoute(
+                    path: 'orders',
+                    builder: (context, state) => const OrderHistoryPage(),
+                  ),
                   GoRoute(
                     path: 'feed-settings',
                     builder: (context, state) => const FeedSettingsPage(),
@@ -91,6 +103,7 @@ GoRouter buildRouter() {
         parentNavigatorKey: _rootNavigatorKey,
         builder: (context, state) => OrderTicketPage(
           symbol: state.pathParameters['symbol']!,
+          onAddFunds: showAddFundsSheet,
           // Replace the ticket so Back/Done returns to where it was opened.
           onExecuted: (context, order) => context.pushReplacement(
             AppRoutes.orderConfirmation,
@@ -111,18 +124,4 @@ GoRouter buildRouter() {
       ),
     ],
   );
-}
-
-class _PlaceholderPage extends StatelessWidget {
-  const _PlaceholderPage({required this.title});
-
-  final String title;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: const Center(child: Text('Coming soon')),
-    );
-  }
 }

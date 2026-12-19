@@ -1,4 +1,5 @@
 import 'package:trading_app/core/formatting/inr_formatter.dart';
+import 'package:trading_app/core/money/money.dart';
 import 'package:trading_app/features/portfolio/domain/failures/funds_failure.dart';
 import 'package:trading_app/features/portfolio/domain/failures/order_failure.dart';
 
@@ -31,17 +32,19 @@ extension OrderFailureMessage on OrderFailure {
   };
 }
 
-/// User-facing text for each add-funds failure.
+/// User-facing text for each add-funds failure (DESIGN §4.8).
 extension FundsFailureMessage on FundsFailure {
   String get message => switch (this) {
     AmountEmpty() => 'Enter an amount',
     AmountNotWholeRupees() => 'Enter a whole rupee amount',
-    AmountBelowMinimum(:final minimum) =>
-      'Minimum is ${InrFormatter.money(minimum)}',
+    AmountBelowMinimum(:final minimum) => 'Minimum ${_rupees(minimum)}',
     AmountAboveMaximum(:final maximum) =>
-      'Maximum per deposit is ${InrFormatter.money(maximum)}',
-    BalanceCapExceeded(:final cap) =>
-      'Wallet balance cannot exceed ${InrFormatter.money(cap)}',
+      'Maximum ${_rupees(maximum)} per deposit',
+    BalanceCapExceeded(:final cap) => 'Balance cannot exceed ${_rupees(cap)}',
     FundsSaveFailed() => 'Could not add funds. Please try again.',
   };
+
+  /// Whole-rupee amount without paise: `₹10,00,000`.
+  static String _rupees(Money value) =>
+      '₹${InrFormatter.groupIndian(value.paise ~/ 100)}';
 }
