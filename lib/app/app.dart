@@ -10,6 +10,7 @@ import 'package:trading_app/features/market/domain/repositories/feed_settings_re
 import 'package:trading_app/features/market/domain/repositories/market_data_repository.dart';
 import 'package:trading_app/features/market/presentation/cubit/feed_settings_cubit.dart';
 import 'package:trading_app/features/market/presentation/cubit/quotes_cubit.dart';
+import 'package:trading_app/features/watchlist/presentation/cubit/watchlist_cubit.dart';
 
 /// Root widget: exposes repositories and app-scoped blocs, owns the router,
 /// and pauses the market feed while the app is in the background.
@@ -60,6 +61,7 @@ class _TradingAppState extends State<TradingApp> {
       child: MultiBlocProvider(
         providers: [
           BlocProvider(create: (_) => QuotesCubit(deps.marketData)),
+          BlocProvider(create: (_) => WatchlistCubit(deps.watchlistActions)),
           BlocProvider(
             create: (_) => FeedSettingsCubit(
               marketData: deps.marketData,

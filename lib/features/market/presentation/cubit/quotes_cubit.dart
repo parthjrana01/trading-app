@@ -34,8 +34,11 @@ class QuotesCubit extends Cubit<QuotesState> {
   }
 
   @override
-  Future<void> close() async {
-    await _subscription.cancel();
+  Future<void> close() {
+    // Cancelling a broadcast subscription takes effect immediately; the
+    // returned future is not awaited (it never resolves in widget tests'
+    // fake-async zone).
+    unawaited(_subscription.cancel());
     return super.close();
   }
 }

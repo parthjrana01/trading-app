@@ -4,6 +4,7 @@ import 'package:trading_app/app/shell/home_shell.dart';
 import 'package:trading_app/features/market/presentation/pages/feed_settings_page.dart';
 import 'package:trading_app/features/market/presentation/pages/market_page.dart';
 import 'package:trading_app/features/market/presentation/widgets/feed_status_chip.dart';
+import 'package:trading_app/features/watchlist/presentation/pages/watchlist_page.dart';
 
 /// Route paths, so no screen hard-codes a string.
 abstract final class AppRoutes {
@@ -28,7 +29,14 @@ GoRouter buildRouter() {
       StatefulShellRoute.indexedStack(
         builder: (context, state, shell) => HomeShell(navigationShell: shell),
         branches: [
-          _placeholderTab(AppRoutes.watchlist, 'Watchlist'),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: AppRoutes.watchlist,
+                builder: (context, state) => const WatchlistPage(),
+              ),
+            ],
+          ),
           StatefulShellBranch(
             routes: [
               GoRoute(
