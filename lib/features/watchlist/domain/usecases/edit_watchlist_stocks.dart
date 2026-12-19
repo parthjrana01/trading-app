@@ -8,8 +8,8 @@ import 'package:trading_app/features/watchlist/domain/usecases/watchlist_use_cas
 final class AddStocksToWatchlist extends WatchlistUseCase {
   const AddStocksToWatchlist(super.repository);
 
-  Future<WatchlistResult> call(String id, List<String> symbols) {
-    final change = find(id).fold<WatchlistResult>((list) {
+  WatchlistResult compute(String id, List<String> symbols) {
+    return find(id).fold((list) {
       final seen = list.symbols.toSet();
       for (final symbol in symbols) {
         if (!StockCatalog.contains(symbol)) return Err(UnknownStock(symbol));
@@ -19,8 +19,10 @@ final class AddStocksToWatchlist extends WatchlistUseCase {
         current.replace(list.copyWith(symbols: [...list.symbols, ...symbols])),
       );
     }, Err.new);
-    return commit(change);
   }
+
+  Future<WatchlistResult> call(String id, List<String> symbols) =>
+      commit(compute(id, symbols));
 }
 
 /// Removes a stock from a watchlist. Removing a symbol that is not in the
@@ -28,8 +30,8 @@ final class AddStocksToWatchlist extends WatchlistUseCase {
 final class RemoveStockFromWatchlist extends WatchlistUseCase {
   const RemoveStockFromWatchlist(super.repository);
 
-  Future<WatchlistResult> call(String id, String symbol) {
-    final change = find(id).fold<WatchlistResult>(
+  WatchlistResult compute(String id, String symbol) {
+    return find(id).fold(
       (list) => Ok(
         current.replace(
           list.copyWith(symbols: [...list.symbols]..remove(symbol)),
@@ -37,24 +39,28 @@ final class RemoveStockFromWatchlist extends WatchlistUseCase {
       ),
       Err.new,
     );
-    return commit(change);
   }
+
+  Future<WatchlistResult> call(String id, String symbol) =>
+      commit(compute(id, symbol));
 }
 
 /// Puts a stock back at [index] (used by "Undo" after a remove).
 final class InsertStockIntoWatchlist extends WatchlistUseCase {
   const InsertStockIntoWatchlist(super.repository);
 
-  Future<WatchlistResult> call(String id, String symbol, int index) {
-    final change = find(id).fold<WatchlistResult>((list) {
+  WatchlistResult compute(String id, String symbol, int index) {
+    return find(id).fold((list) {
       if (!StockCatalog.contains(symbol)) return Err(UnknownStock(symbol));
       if (list.contains(symbol)) return Err(StockAlreadyInWatchlist(symbol));
       final symbols = [...list.symbols]
         ..insert(index.clamp(0, list.symbols.length), symbol);
       return Ok(current.replace(list.copyWith(symbols: symbols)));
     }, Err.new);
-    return commit(change);
   }
+
+  Future<WatchlistResult> call(String id, String symbol, int index) =>
+      commit(compute(id, symbol, index));
 }
 
 /// Moves the stock at [from] to final position [to] (both 0-based, `to`
@@ -62,8 +68,8 @@ final class InsertStockIntoWatchlist extends WatchlistUseCase {
 final class ReorderWatchlistStocks extends WatchlistUseCase {
   const ReorderWatchlistStocks(super.repository);
 
-  Future<WatchlistResult> call(String id, int from, int to) {
-    final change = find(id).fold<WatchlistResult>((list) {
+  WatchlistResult compute(String id, int from, int to) {
+    return find(id).fold((list) {
       final length = list.symbols.length;
       if (from < 0 || from >= length || to < 0 || to >= length || from == to) {
         return Ok(current);
@@ -73,6 +79,8 @@ final class ReorderWatchlistStocks extends WatchlistUseCase {
       symbols.insert(to, moved);
       return Ok(current.replace(list.copyWith(symbols: symbols)));
     }, Err.new);
-    return commit(change);
   }
+
+  Future<WatchlistResult> call(String id, int from, int to) =>
+      commit(compute(id, from, to));
 }

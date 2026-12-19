@@ -27,6 +27,9 @@ class FakeWatchlistRepository implements WatchlistRepository {
   Object? failSavesWith;
   int saveCount = 0;
 
+  /// Makes every save take this long (to observe optimistic updates).
+  Duration saveDelay = Duration.zero;
+
   @override
   WatchlistCollection get current => _current;
 
@@ -38,6 +41,7 @@ class FakeWatchlistRepository implements WatchlistRepository {
 
   @override
   Future<void> save(WatchlistCollection collection) async {
+    if (saveDelay > Duration.zero) await Future<void>.delayed(saveDelay);
     final error = failSavesWith;
     if (error != null) throw error;
     saveCount++;

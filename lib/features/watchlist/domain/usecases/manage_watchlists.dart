@@ -11,33 +11,28 @@ final class CreateWatchlist extends WatchlistUseCase {
 
   final IdGenerator _ids;
 
-  Future<WatchlistResult> call(String rawName) {
+  WatchlistResult compute(String rawName) {
     final lists = current.lists;
     if (lists.length >= WatchlistNamePolicy.maxLists) {
-      return commit(
-        const Err(WatchlistLimitReached(WatchlistNamePolicy.maxLists)),
-      );
+      return const Err(WatchlistLimitReached(WatchlistNamePolicy.maxLists));
     }
-    final change = WatchlistNamePolicy.validate(rawName, lists)
-        .fold<WatchlistResult>((name) {
-          final created = Watchlist(id: _ids.next(), name: name);
-          return Ok(
-            current.copyWith(
-              lists: [...lists, created],
-              selectedId: created.id,
-            ),
-          );
-        }, Err.new);
-    return commit(change);
+    return WatchlistNamePolicy.validate(rawName, lists).fold((name) {
+      final created = Watchlist(id: _ids.next(), name: name);
+      return Ok(
+        current.copyWith(lists: [...lists, created], selectedId: created.id),
+      );
+    }, Err.new);
   }
+
+  Future<WatchlistResult> call(String rawName) => commit(compute(rawName));
 }
 
 /// Renames a watchlist.
 final class RenameWatchlist extends WatchlistUseCase {
   const RenameWatchlist(super.repository);
 
-  Future<WatchlistResult> call(String id, String rawName) {
-    final change = find(id).fold<WatchlistResult>(
+  WatchlistResult compute(String id, String rawName) {
+    return find(id).fold(
       (list) => WatchlistNamePolicy.validate(
         rawName,
         current.lists,
@@ -45,8 +40,10 @@ final class RenameWatchlist extends WatchlistUseCase {
       ).fold((name) => Ok(current.replace(list.copyWith(name: name))), Err.new),
       Err.new,
     );
-    return commit(change);
   }
+
+  Future<WatchlistResult> call(String id, String rawName) =>
+      commit(compute(id, rawName));
 }
 
 /// Deletes a watchlist. The last remaining one cannot be deleted. If the
@@ -54,8 +51,8 @@ final class RenameWatchlist extends WatchlistUseCase {
 final class DeleteWatchlist extends WatchlistUseCase {
   const DeleteWatchlist(super.repository);
 
-  Future<WatchlistResult> call(String id) {
-    final change = find(id).fold<WatchlistResult>((_) {
+  WatchlistResult compute(String id) {
+    return find(id).fold((_) {
       final lists = current.lists;
       if (lists.length <= 1) return const Err(CannotDeleteLastWatchlist());
       final index = current.indexOf(id);
@@ -65,20 +62,18 @@ final class DeleteWatchlist extends WatchlistUseCase {
           : current.selectedId;
       return Ok(current.copyWith(lists: remaining, selectedId: selectedId));
     }, Err.new);
-    return commit(change);
   }
+
+  Future<WatchlistResult> call(String id) => commit(compute(id));
 }
 
 /// Selects which watchlist is shown (remembered across restarts).
 final class SelectWatchlist extends WatchlistUseCase {
   const SelectWatchlist(super.repository);
 
-  Future<WatchlistResult> call(String id) {
-    if (current.selectedId == id) return Future.value(Ok(current));
-    final change = find(id).fold<WatchlistResult>(
-      (_) => Ok(current.copyWith(selectedId: id)),
-      Err.new,
-    );
-    return commit(change);
+  WatchlistResult compute(String id) {
+    return find(id).fold((_) => Ok(current.copyWith(selectedId: id)), Err.new);
   }
+
+  Future<WatchlistResult> call(String id) => commit(compute(id));
 }
